@@ -7,49 +7,40 @@ window.Granary = window.Granary || {};
 window.Granary.Level = {
   createLevel1() {
     return {
+      isTutorial: true,
       spawn: { x: 80, y: 120 },
-      // Terraced slopes & steep switchbacks
+      // Terraced slopes & one simple tutorial switchback
       segments: [
         { x1: 30, y1: 160, x2: 320, y2: 200 },   // Upper intake chute
         { x1: 320, y1: 200, x2: 640, y2: 185 },  // Array 1 catwalk
-        { x1: 640, y1: 185, x2: 880, y2: 260, isSwitchback: true, targetInclination: 17, gradeProgress: 0, graded: false },  // Steep switchback right
-        { x1: 580, y1: 295, x2: 660, y2: 295, isSafePad: true }, // Safe waiting & launch platform before auger
-        { x1: 680, y1: 230, x2: 800, y2: 230 },  // Alternative upper rebound route
-        { x1: 880, y1: 320, x2: 520, y2: 380, isSwitchback: true, targetInclination: -9, gradeProgress: 0, graded: false },  // Lower switchback return
+        { x1: 640, y1: 185, x2: 880, y2: 250, isSwitchback: true, targetInclination: 12, gradeProgress: 0, graded: false },  // Simple tutorial switchback
+        { x1: 580, y1: 295, x2: 660, y2: 295, isSafePad: true }, // Safe launch platform
+        { x1: 680, y1: 230, x2: 800, y2: 230 },  // Upper rebound lane
+        { x1: 880, y1: 320, x2: 520, y2: 380 },  // Lower return chute
         { x1: 520, y1: 380, x2: 160, y2: 430 },  // Array 2 terrace
-        { x1: 160, y1: 430, x2: 420, y2: 490, isSwitchback: true, targetInclination: 13, gradeProgress: 0, graded: false },  // Final steep approach
+        { x1: 160, y1: 430, x2: 420, y2: 490 },  // Final approach
         { x1: 420, y1: 490, x2: 880, y2: 490 }   // Discharge floor
       ],
-      // Angled bumper walls for indirect rebounds
+      // Adjustable angled bumper walls
       bumpers: [
-        { x: 905, y: 260, length: 100, angle: 1.28, restitution: 0.95, adjustable: true },  // Right shaft bumper
-        { x: 130, y: 405, length: 82, angle: 1.05, restitution: 0.92, adjustable: true }    // Left return bumper
+        { x: 905, y: 260, length: 100, angle: 1.28, restitution: 0.95, adjustable: true },
+        { x: 130, y: 405, length: 82, angle: 1.05, restitution: 0.92, adjustable: true }
       ],
-      // Silo-Chute Inclinometer Arrays
+      // Two Inclinometer Grading Zones with generous 10° tolerance
       arrays: [
         {
           x: 400, y: 192, width: 140,
-          currentInclination: 0, targetAngle: 0, tolerance: 6.0,
+          currentInclination: 0, targetAngle: 0, tolerance: 10.0,
           active: false, aligned: false, progress: 0, locked: false
         },
         {
           x: 240, y: 418, width: 140,
-          currentInclination: 0, targetAngle: 0, tolerance: 6.0,
+          currentInclination: 0, targetAngle: 0, tolerance: 10.0,
           active: false, aligned: false, progress: 0, locked: false
         }
       ],
-      // Clogged Auger Hoppers (4-phase predictable cycle)
-      augers: [
-        {
-          x: 690, y: 345, radius: 20, auraRadius: 75,
-          status: "NORMAL", // "NORMAL" | "WARNING" | "CLOGGED" | "RECOVERY"
-          normalDuration: 2.5,
-          warningDuration: 1.8,
-          cloggedDuration: 3.5,
-          recoveryDuration: 1.5,
-          timer: 0
-        }
-      ],
+      // Clogged auger hopper cycling disabled for Level 1 tutorial
+      augers: [],
       // Crosswind Ventilation Shafts
       winds: [
         { x: 520, y: 100, width: 80, height: 110, force: 3.2 }

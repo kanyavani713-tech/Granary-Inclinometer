@@ -115,6 +115,24 @@ window.Granary.Renderer = {
     // 0. Industrial Grain Elevator Backdrop & Particles
     this.drawBackdrop(ctx, cfg, time);
 
+    // Tutorial instructions overlay (Level 1)
+    if (level.isTutorial) {
+      ctx.fillStyle = "rgba(24, 22, 20, 0.72)";
+      ctx.fillRect(14, 14, 340, 68);
+      ctx.strokeStyle = "rgba(215, 153, 33, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(14, 14, 340, 68);
+      ctx.fillStyle = "#fabd2f";
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("TUTORIAL: GRANARY INCLINOMETER", 24, 32);
+      ctx.fillStyle = "#ebdbb2";
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.fillText("• A/D: Balance load   Q/E: Align plumb-bob", 24, 48);
+      ctx.fillText("• Mouse: Aim & drag bumpers   Space: Launch", 24, 63);
+      ctx.fillText("• Grade switchbacks & deliver to Lane A + B", 24, 78);
+    }
+
     // 1. Crosswind Shafts
     for (const wind of level.winds) {
       ctx.fillStyle = "rgba(131, 165, 152, 0.12)";
