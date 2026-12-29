@@ -73,15 +73,22 @@ window.Granary.Renderer = {
     ctx.lineWidth = 2;
     ctx.strokeRect(gate.x - 18, gate.y - 36, 36, 36);
 
-    // 7. Player Inclinometer Rig & Plumb-Bob
+    // 7. Player Inclinometer Rig, Grain Load & Plumb-Bob
     ctx.save();
     ctx.translate(rig.x, rig.y);
 
-    // Chassis
+    // Chassis & Dynamic Grain Load
     ctx.save();
     ctx.rotate(rig.tilt);
-    ctx.fillStyle = "#d79921";
+    ctx.fillStyle = "#3c3836";
     ctx.fillRect(-16, -12, 32, 20);
+
+    // Grain load fill inside hopper
+    const grainRatio = Math.max(0, Math.min(1, state.grainLoad / cfg.GRAIN_START));
+    const grainHeight = 14 * grainRatio;
+    ctx.fillStyle = "#fabd2f";
+    ctx.fillRect(-14, 6 - grainHeight, 28, grainHeight);
+
     ctx.strokeStyle = "#fbf1c7";
     ctx.lineWidth = 2;
     ctx.strokeRect(-16, -12, 32, 20);

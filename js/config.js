@@ -6,6 +6,8 @@ window.Granary = window.Granary || {};
 window.Granary.CONFIG = {
   CANVAS_WIDTH: 960,
   CANVAS_HEIGHT: 540,
+  FIXED_DT: 1 / 120,
+  MAX_FRAME_DT: 0.05,
 
   // Physics & Rig Movement
   GRAVITY: 980,

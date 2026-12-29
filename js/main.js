@@ -9,6 +9,7 @@
   let canvas, ctx;
   let rig, level;
   let lastTime = 0;
+  let accumulator = 0;
 
   // HUD elements
   let grainBarEl, grainValueEl, plumbAngleEl, arraysLockedEl, statusEl;
@@ -37,7 +38,16 @@
     });
 
     resetGame();
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
     requestAnimationFrame(gameLoop);
+  }
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = cfg.CANVAS_WIDTH * dpr;
+    canvas.height = cfg.CANVAS_HEIGHT * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function resetGame() {
@@ -73,10 +83,16 @@
   }
 
   function gameLoop(timestamp) {
-    const dt = Math.min(0.033, (timestamp - lastTime) / 1000 || 0.016);
+    if (!lastTime) lastTime = timestamp;
+    const frameDt = Math.min(cfg.MAX_FRAME_DT, (timestamp - lastTime) / 1000);
     lastTime = timestamp;
 
-    update(dt);
+    accumulator += frameDt;
+    while (accumulator >= cfg.FIXED_DT) {
+      update(cfg.FIXED_DT);
+      accumulator -= cfg.FIXED_DT;
+    }
+
     G.Renderer.render(ctx, rig, level, state);
     updateHUD();
 
