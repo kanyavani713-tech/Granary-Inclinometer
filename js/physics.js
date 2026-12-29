@@ -15,6 +15,9 @@ window.Granary.Physics = {
       radius: 16,
       tilt: 0,          // Chassis roll angle (rad)
       stability: 100,   // Stability level (0 - 100%)
+      criticalTimer: 0, // Duration spent in critical tipping state
+      impactShock: 0,   // Decaying collision impact factor
+      spillParticles: [],
       loadSlosh: 0,     // Dynamic grain surface angle (rad)
       loadSloshVel: 0,
       leanInput: 0,
@@ -123,16 +126,56 @@ window.Granary.Physics = {
     rig.loadSloshVel *= Math.pow(sloshDamping, dt * 60);
     rig.loadSlosh += rig.loadSloshVel * dt;
 
-    // 7. Grain Load Stability (speed, sloshing & spilling)
+    // 7. Grain Load Stability, Recovery & Critical Tipping Timer
+    rig.impactShock = Math.max(0, rig.impactShock - dt * 2.5);
     const speedFactor = Math.min(1, Math.hypot(rig.vx, rig.vy) / cfg.RIG_MAX_SPEED) * 0.18;
-    const effectiveTilt = Math.abs(rig.tilt) + Math.abs(rig.plumbAngle) * 0.35 + Math.abs(rig.loadSlosh) * 0.25 + speedFactor;
-    rig.stability = Math.max(0, Math.min(100, 100 - (effectiveTilt / cfg.MAX_TILT_RAD) * 100));
+    const effectiveTilt =
+      Math.abs(rig.tilt) +
+      Math.abs(rig.plumbAngle) * 0.35 +
+      Math.abs(rig.loadSlosh) * 0.25 +
+      speedFactor +
+      rig.impactShock * 0.2;
+
     if (effectiveTilt > cfg.GRAIN_SLOSH_THRESHOLD) {
+      rig.stability = Math.max(0, rig.stability - 34 * dt);
       state.grainLoad = Math.max(0, state.grainLoad - cfg.GRAIN_SPILL_RATE * dt);
+      // Spawn grain-spilling animation particles
+      if (Math.random() < 0.65) {
+        rig.spillParticles.push({
+          x: rig.x + (Math.random() - 0.5) * 20,
+          y: rig.y - 6,
+          vx: rig.vx * 0.3 + (Math.random() - 0.5) * 60,
+          vy: -20 - Math.random() * 40,
+          life: 0.6
+        });
+      }
       if (state.grainLoad < cfg.GRAIN_MIN_QUOTA) {
         state.status = "LOST";
         state.loseReason = "Grain load dropped below 70% quota!";
       }
+    } else {
+      // Gradually recover stability when balance is restored
+      rig.stability = Math.min(100, rig.stability + 18 * dt);
+    }
+
+    if (rig.stability <= 20) {
+      rig.criticalTimer += dt;
+      if (rig.criticalTimer >= 1.5) {
+        state.status = "LOST";
+        state.loseReason = "Grain load tipped past critical threshold!";
+      }
+    } else {
+      rig.criticalTimer = Math.max(0, rig.criticalTimer - dt * 1.5);
+    }
+
+    // Update spill particles
+    for (let i = rig.spillParticles.length - 1; i >= 0; i--) {
+      const p = rig.spillParticles[i];
+      p.vy += cfg.GRAVITY * 0.6 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) rig.spillParticles.splice(i, 1);
     }
 
     // 8. World Bounds
@@ -180,9 +223,10 @@ window.Granary.Physics = {
       if (vn < 0) {
         rig.vx -= vn * nx;
         rig.vy -= vn * ny;
-        // Sudden collision disturbs plumb-bob
+        // Sudden collision disturbs plumb-bob & adds impact shock
         if (Math.abs(vn) > 90) {
           rig.plumbVel += (rig.vx >= 0 ? 1 : -1) * Math.min(3.0, Math.abs(vn) * 0.008);
+          rig.impactShock = Math.min(1, rig.impactShock + Math.abs(vn) * 0.002);
         }
       }
 

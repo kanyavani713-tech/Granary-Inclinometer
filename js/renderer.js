@@ -333,6 +333,16 @@ window.Granary.Renderer = {
     ctx.lineWidth = 2;
     ctx.strokeRect(gate.x - 18, gate.y - 36, 36, 36);
 
+    // Grain-spilling particles
+    if (rig.spillParticles) {
+      for (const p of rig.spillParticles) {
+        ctx.fillStyle = `rgba(250, 189, 47, ${Math.max(0, p.life * 1.5)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     // 7. Player Inclinometer Rig, Visible Grain Container & Plumb-Bob
     ctx.save();
     ctx.translate(rig.x, rig.y);
@@ -450,6 +460,15 @@ window.Granary.Renderer = {
     }
 
     ctx.restore();
+
+    // Critical Tipping Warning Indicator
+    if (rig.stability <= 35 && state.status === "ACTIVE") {
+      const pulse = 0.55 + 0.45 * Math.sin(time * 12);
+      ctx.fillStyle = `rgba(251, 73, 52, ${pulse})`;
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ TIPPING RISK", rig.x, rig.y - 26);
+    }
 
     // 8. Win / Lose Overlay
     if (state.status !== "ACTIVE") {
