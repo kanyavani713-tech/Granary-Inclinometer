@@ -39,7 +39,7 @@ window.Granary.CONFIG = {
 };
 
 window.Granary.GAME_STATE = {
-  status: "ACTIVE", // "ACTIVE" | "WON" | "LOST"
+  status: "MENU", // "MENU" | "ACTIVE" | "WON" | "LOST"
   currentLevel: 1,
   timeRemaining: null,
   loseReason: "",

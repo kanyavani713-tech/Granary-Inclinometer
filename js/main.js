@@ -14,6 +14,8 @@
 
   // HUD elements
   let grainBarEl, grainValueEl, plumbAngleEl, arraysLockedEl, statusEl;
+  let levelEl, inclEl, switchbackEl, deliveryEl, hopperEl, timeEl;
+  let menuEl, instructionsEl;
 
   function init() {
     canvas = document.getElementById("game-canvas");
@@ -24,6 +26,22 @@
     plumbAngleEl = document.getElementById("plumb-angle");
     arraysLockedEl = document.getElementById("arrays-locked");
     statusEl = document.getElementById("game-status");
+    levelEl = document.getElementById("hud-level");
+    inclEl = document.getElementById("hud-inclination");
+    switchbackEl = document.getElementById("hud-switchbacks");
+    deliveryEl = document.getElementById("hud-delivery");
+    hopperEl = document.getElementById("hud-hopper");
+    timeEl = document.getElementById("hud-time");
+    menuEl = document.getElementById("main-menu");
+    instructionsEl = document.getElementById("instructions-panel");
+
+    document.getElementById("btn-play").addEventListener("click", () => {
+      menuEl.classList.add("hidden");
+      resetGame();
+    });
+    document.getElementById("btn-instructions").addEventListener("click", () => {
+      instructionsEl.classList.toggle("hidden");
+    });
 
     window.addEventListener("keydown", (e) => {
       state.keys[e.code] = true;
@@ -63,6 +81,7 @@
     window.addEventListener("mouseup", () => { state.mouse.down = false; });
 
     resetGame();
+    state.status = "MENU";
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
     requestAnimationFrame(gameLoop);
@@ -116,14 +135,30 @@
   }
 
   function updateHUD() {
-    const grainPct = Math.round(state.grainLoad);
+    const grainPct = Math.round(rig ? rig.stability : state.grainLoad);
     grainBarEl.style.width = grainPct + "%";
-    grainBarEl.style.backgroundColor = grainPct < cfg.GRAIN_MIN_QUOTA + 10 ? "#fb4934" : "#d79921";
+    grainBarEl.style.backgroundColor = grainPct <= 35 ? "#fb4934" : "#d79921";
     grainValueEl.textContent = grainPct + "%";
 
     const plumbDeg = ((rig.plumbAngle * 180) / Math.PI).toFixed(1);
     plumbAngleEl.textContent = plumbDeg + "°";
-    arraysLockedEl.textContent = state.arraysLocked + " / " + state.totalArrays;
+    levelEl.textContent = state.currentLevel;
+
+    const slopeDeg = ((rig.slopeAngle * 180) / Math.PI).toFixed(1);
+    const activeArr = level.arrays.find((a) => a.active);
+    const tgtDeg = activeArr ? activeArr.targetAngle : 0;
+    inclEl.textContent = `${slopeDeg}° / ${tgtDeg}°`;
+
+    switchbackEl.textContent = `${state.switchbacksGraded || 0} / ${state.totalSwitchbacks || 0}`;
+    arraysLockedEl.textContent = `${state.arraysLocked} / ${state.totalArrays}`;
+    deliveryEl.textContent = `${state.gatesCompleted || 0} / ${state.totalGates || 0}`;
+
+    const hasClogged = level.augers.some((a) => a.status === "CLOGGED");
+    const hasWarn = level.augers.some((a) => a.status === "WARNING");
+    hopperEl.textContent = hasClogged ? "CLOGGED" : hasWarn ? "WARNING" : "SAFE";
+    hopperEl.className = "status-badge" + (hasClogged ? " lost" : "");
+
+    timeEl.textContent = state.timeRemaining !== null ? state.timeRemaining.toFixed(1) + "s" : "--";
 
     statusEl.textContent = state.status;
     statusEl.className = "status-badge" + (state.status === "WON" ? " won" : state.status === "LOST" ? " lost" : "");

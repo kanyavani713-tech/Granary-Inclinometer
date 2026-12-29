@@ -9,25 +9,38 @@
 <body>
   <div id="game-container">
     <header id="hud">
+      <div class="hud-group"><span class="hud-label">LVL</span><span id="hud-level">1</span></div>
       <div class="hud-group">
-        <span class="hud-label">GRAIN LOAD</span>
+        <span class="hud-label">STABILITY</span>
         <div class="meter-track"><div id="grain-bar" class="meter-fill"></div></div>
         <span id="grain-value">100%</span>
       </div>
-      <div class="hud-group">
-        <span class="hud-label">PLUMB-BOB</span>
-        <span id="plumb-angle">0.0°</span>
-      </div>
-      <div class="hud-group">
-        <span class="hud-label">ARRAYS LOCKED</span>
-        <span id="arrays-locked">0 / 2</span>
-      </div>
-      <div class="hud-group">
-        <span id="game-status" class="status-badge">ACTIVE</span>
-      </div>
+      <div class="hud-group"><span class="hud-label">PLUMB</span><span id="plumb-angle">0.0°</span></div>
+      <div class="hud-group"><span class="hud-label">SLOPE/TGT</span><span id="hud-inclination">0.0° / 0°</span></div>
+      <div class="hud-group"><span class="hud-label">SWITCHBACKS</span><span id="hud-switchbacks">0 / 1</span></div>
+      <div class="hud-group"><span class="hud-label">ARRAYS</span><span id="arrays-locked">0 / 2</span></div>
+      <div class="hud-group"><span class="hud-label">DELIVERY</span><span id="hud-delivery">0 / 2</span></div>
+      <div class="hud-group"><span class="hud-label">HOPPER</span><span id="hud-hopper" class="status-badge">SAFE</span></div>
+      <div class="hud-group"><span class="hud-label">TIME</span><span id="hud-time">--</span></div>
+      <div class="hud-group"><span id="game-status" class="status-badge">ACTIVE</span></div>
     </header>
 
-    <canvas id="game-canvas" width="960" height="540"></canvas>
+    <div id="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div id="main-menu" class="overlay-screen">
+        <h1>GRANARY INCLINOMETER</h1>
+        <p class="subtitle">Terraced Grain Elevator Precision &amp; Rebound Calibration</p>
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn-primary">PLAY</button>
+          <button id="btn-instructions" class="btn-secondary">INSTRUCTIONS</button>
+        </div>
+        <div id="instructions-panel" class="hidden">
+          <p><strong>A / D:</strong> Balance Grain Load &nbsp;|&nbsp; <strong>Q / E:</strong> Align Plumb-Bob</p>
+          <p><strong>Mouse:</strong> Aim &amp; Drag Angled Bumpers &nbsp;|&nbsp; <strong>Space:</strong> Launch</p>
+          <p>Grade switchbacks, lock inclinometer arrays, avoid clogged augers, and deliver to Lane A &amp; B.</p>
+        </div>
+      </div>
+    </div>
 
     <footer id="controls-bar">
       <span><strong>A/D</strong> Load Balance</span>

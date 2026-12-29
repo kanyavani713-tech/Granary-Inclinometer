@@ -541,7 +541,7 @@ window.Granary.Renderer = {
       ctx.fillText(`LVL ${state.currentLevel}  TIME: ${state.timeRemaining.toFixed(1)}s`, cfg.CANVAS_WIDTH - 16, 26);
     }
     // 8. Win / Lose Overlay
-    if (state.status !== "ACTIVE") {
+    if (state.status === "WON" || state.status === "LOST") {
       ctx.fillStyle = "rgba(24, 22, 20, 0.72)";
       ctx.fillRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
       ctx.fillStyle = "#fbf1c7";
