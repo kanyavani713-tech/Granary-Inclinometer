@@ -123,11 +123,15 @@ window.Granary.Renderer = {
       ctx.strokeRect(wind.x, wind.y, wind.width, wind.height);
     }
 
-    // 2. Terraced Chutes / Slopes
+    // 2. Terraced Chutes / Steep Switchbacks
     ctx.lineWidth = 8;
     ctx.lineCap = "round";
-    ctx.strokeStyle = "#7c6f64";
     for (const seg of level.segments) {
+      ctx.strokeStyle = seg.isSwitchback
+        ? seg.graded
+          ? "#689d6a"
+          : "#d79921"
+        : "#7c6f64";
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(seg.x2, seg.y2);

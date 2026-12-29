@@ -39,6 +39,27 @@ window.Granary.Hazards = {
     }
     state.arraysLocked = lockedCount;
 
+    // 1b. Steep Switchback Grading
+    let gradedCount = 0;
+    let totalSwitchbacks = 0;
+    for (const seg of level.segments) {
+      if (!seg.isSwitchback) continue;
+      totalSwitchbacks++;
+      if (seg.graded) {
+        gradedCount++;
+        continue;
+      }
+      const minX = Math.min(seg.x1, seg.x2);
+      const maxX = Math.max(seg.x1, seg.x2);
+      const onSwitchback = rig.onGround && rig.x >= minX && rig.x <= maxX;
+      if (onSwitchback && rig.stability >= 50 && Math.abs(plumbDeg) <= 18) {
+        seg.graded = true;
+        gradedCount++;
+      }
+    }
+    state.switchbacksGraded = gradedCount;
+    state.totalSwitchbacks = totalSwitchbacks;
+
     // 2. Clogged Auger Hoppers (suction/vibration + lethal contact)
     for (const auger of level.augers) {
       const dist = Math.hypot(rig.x - auger.x, rig.y - auger.y);
@@ -71,6 +92,7 @@ window.Granary.Hazards = {
     if (
       Math.hypot(rig.x - gate.x, rig.y - gate.y) < 34 &&
       state.arraysLocked === state.totalArrays &&
+      state.switchbacksGraded === state.totalSwitchbacks &&
       state.grainLoad >= cfg.GRAIN_MIN_QUOTA
     ) {
       state.status = "WON";
