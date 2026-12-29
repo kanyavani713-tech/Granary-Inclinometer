@@ -194,25 +194,44 @@ window.Granary.Renderer = {
     ctx.lineWidth = 2;
     ctx.strokeRect(gate.x - 18, gate.y - 36, 36, 36);
 
-    // 7. Player Inclinometer Rig, Grain Load & Plumb-Bob
+    // 7. Player Inclinometer Rig, Visible Grain Container & Plumb-Bob
     ctx.save();
     ctx.translate(rig.x, rig.y);
 
     // Chassis & Dynamic Grain Load
     ctx.save();
     ctx.rotate(rig.tilt);
+    const hw = rig.width / 2;
+    const hh = rig.height / 2;
+
+    // Hopper container body
     ctx.fillStyle = "#3c3836";
-    ctx.fillRect(-16, -12, 32, 20);
+    ctx.fillRect(-hw, -hh, rig.width, rig.height);
 
-    // Grain load fill inside hopper
+    // Animated grain load surface responding to loadSlosh
     const grainRatio = Math.max(0, Math.min(1, state.grainLoad / cfg.GRAIN_START));
-    const grainHeight = 14 * grainRatio;
-    ctx.fillStyle = "#fabd2f";
-    ctx.fillRect(-14, 6 - grainHeight, 28, grainHeight);
+    const baseTop = hh - 2 - (rig.height - 6) * grainRatio;
+    const sloshOffset = Math.max(-6, Math.min(6, Math.sin(rig.loadSlosh) * 10));
 
+    ctx.beginPath();
+    ctx.moveTo(-hw + 2, hh - 2);
+    ctx.lineTo(-hw + 2, baseTop - sloshOffset);
+    ctx.lineTo(hw - 2, baseTop + sloshOffset);
+    ctx.lineTo(hw - 2, hh - 2);
+    ctx.closePath();
+    ctx.fillStyle = "#fabd2f";
+    ctx.fill();
+
+    // Container frame & wheels
     ctx.strokeStyle = "#fbf1c7";
     ctx.lineWidth = 2;
-    ctx.strokeRect(-16, -12, 32, 20);
+    ctx.strokeRect(-hw, -hh, rig.width, rig.height);
+
+    ctx.fillStyle = "#a89984";
+    ctx.beginPath();
+    ctx.arc(-hw + 6, hh + 3, 4, 0, Math.PI * 2);
+    ctx.arc(hw - 6, hh + 3, 4, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
     // Suspended Plumb-Bob

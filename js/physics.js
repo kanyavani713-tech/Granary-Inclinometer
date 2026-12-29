@@ -10,8 +10,13 @@ window.Granary.Physics = {
       y,
       vx: 0,
       vy: 0,
+      width: 36,
+      height: 22,
       radius: 16,
       tilt: 0,          // Chassis roll angle (rad)
+      stability: 100,   // Stability level (0 - 100%)
+      loadSlosh: 0,     // Dynamic grain surface angle (rad)
+      loadSloshVel: 0,
       leanInput: 0,
       onGround: false,
       slopeAngle: 0,
@@ -78,15 +83,22 @@ window.Granary.Physics = {
       this.resolveBumperRebound(rig, bumper, cfg.BUMPER_RESTITUTION);
     }
 
-    // 6. Plumb-Bob Pendulum Balance Mechanics
+    // 6. Plumb-Bob Pendulum & Dynamic Grain Load Slosh
     const horizAccel = drive * 0.8 + Math.sin(rig.tilt) * 1.4;
     const angularAccel = -cfg.PLUMB_GRAVITY_FACTOR * Math.sin(rig.plumbAngle) - horizAccel;
     rig.plumbVel += angularAccel * dt;
     rig.plumbVel *= Math.pow(cfg.PLUMB_DAMPING, dt * 60);
     rig.plumbAngle += rig.plumbVel * dt;
 
+    // Grain load sloshes in response to acceleration, slope, and impacts
+    const sloshAccel = -18 * rig.loadSlosh - horizAccel * 1.6;
+    rig.loadSloshVel += sloshAccel * dt;
+    rig.loadSloshVel *= Math.pow(0.92, dt * 60);
+    rig.loadSlosh += rig.loadSloshVel * dt;
+
     // 7. Grain Load Stability (sloshing & spilling)
-    const effectiveTilt = Math.abs(rig.tilt) + Math.abs(rig.plumbAngle) * 0.35;
+    const effectiveTilt = Math.abs(rig.tilt) + Math.abs(rig.plumbAngle) * 0.35 + Math.abs(rig.loadSlosh) * 0.25;
+    rig.stability = Math.max(0, Math.min(100, 100 - (effectiveTilt / cfg.MAX_TILT_RAD) * 100));
     if (effectiveTilt > cfg.GRAIN_SLOSH_THRESHOLD) {
       state.grainLoad = Math.max(0, state.grainLoad - cfg.GRAIN_SPILL_RATE * dt);
       if (state.grainLoad < cfg.GRAIN_MIN_QUOTA) {
