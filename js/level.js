@@ -38,7 +38,14 @@ window.Granary.Level = {
       ],
       // Clogged Auger Hoppers
       augers: [
-        { x: 690, y: 345, radius: 20, auraRadius: 75 }
+        {
+          x: 690, y: 345, radius: 20, auraRadius: 75,
+          status: "CLOGGED", // "INACTIVE" | "WARNING" | "CLOGGED"
+          inactiveDuration: 2.5,
+          activationDuration: 1.8,
+          recoveryDuration: 3.5,
+          timer: 0
+        }
       ],
       // Crosswind Ventilation Shafts
       winds: [

@@ -280,21 +280,26 @@ window.Granary.Renderer = {
     ctx.restore();
     }
 
-    // 5. Clogged Auger Hoppers (animated rotating blades)
+    // 5. Clogged Auger Hoppers (INACTIVE / WARNING / CLOGGED states)
     for (const auger of level.augers) {
-      ctx.beginPath();
-      ctx.arc(auger.x, auger.y, auger.auraRadius, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(204, 36, 29, 0.08)";
-      ctx.fill();
+      const isClogged = auger.status === "CLOGGED";
+      const isWarning = auger.status === "WARNING";
+
+      if (isClogged || isWarning) {
+        ctx.beginPath();
+        ctx.arc(auger.x, auger.y, auger.auraRadius, 0, Math.PI * 2);
+        ctx.fillStyle = isClogged ? "rgba(204, 36, 29, 0.12)" : "rgba(250, 189, 47, 0.08)";
+        ctx.fill();
+      }
 
       ctx.save();
       ctx.translate(auger.x, auger.y);
-      ctx.rotate(time * 3.5);
+      ctx.rotate(time * (isClogged ? 4.5 : isWarning ? 2.0 : 0.4));
       ctx.beginPath();
       ctx.arc(0, 0, auger.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#9d0006";
+      ctx.fillStyle = isClogged ? "#9d0006" : isWarning ? "#b57614" : "#3c3836";
       ctx.fill();
-      ctx.strokeStyle = "#fb4934";
+      ctx.strokeStyle = isClogged ? "#fb4934" : isWarning ? "#fabd2f" : "#7c6f64";
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -304,9 +309,25 @@ window.Granary.Renderer = {
       ctx.lineTo(auger.radius - 3, 0);
       ctx.moveTo(0, -auger.radius + 3);
       ctx.lineTo(0, auger.radius - 3);
-      ctx.strokeStyle = "#fabd2f";
+      ctx.strokeStyle = isClogged ? "#fabd2f" : "#a89984";
       ctx.lineWidth = 2;
       ctx.stroke();
+      ctx.restore();
+
+      if (isClogged) {
+        ctx.fillStyle = "#d79921";
+        ctx.beginPath();
+        ctx.arc(auger.x - 10, auger.y - auger.radius + 2, 5, 0, Math.PI * 2);
+        ctx.arc(auger.x + 8, auger.y - auger.radius + 3, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const lightOn = isClogged || (isWarning && Math.sin(time * 14) > 0);
+      ctx.beginPath();
+      ctx.arc(auger.x, auger.y - auger.radius - 7, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = isClogged ? "#fb4934" : lightOn ? "#fabd2f" : "#504945";
+      ctx.fill();
+    }
       // Aim vector line when grounded
     if (rig.onGround && state.mouse) {
       const ang = Math.atan2(state.mouse.y - rig.y, state.mouse.x - rig.x);

@@ -66,8 +66,22 @@ window.Granary.Hazards = {
     state.switchbacksGraded = gradedCount;
     state.totalSwitchbacks = totalSwitchbacks;
 
-    // 2. Clogged Auger Hoppers (suction/vibration + lethal contact)
+    // 2. Clogged Auger Hoppers (state machine + suction/vibration + lethal contact)
     for (const auger of level.augers) {
+      auger.timer = (auger.timer || 0) + dt;
+      if (auger.status === "INACTIVE" && auger.timer >= auger.inactiveDuration) {
+        auger.status = "WARNING";
+        auger.timer = 0;
+      } else if (auger.status === "WARNING" && auger.timer >= auger.activationDuration) {
+        auger.status = "CLOGGED";
+        auger.timer = 0;
+      } else if (auger.status === "CLOGGED" && auger.timer >= auger.recoveryDuration) {
+        auger.status = "INACTIVE";
+        auger.timer = 0;
+      }
+
+      if (auger.status !== "CLOGGED") continue;
+
       const dist = Math.hypot(rig.x - auger.x, rig.y - auger.y);
       if (dist < rig.radius + auger.radius) {
         state.status = "LOST";
