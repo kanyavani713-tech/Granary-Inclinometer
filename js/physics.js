@@ -267,6 +267,7 @@ window.Granary.Physics = {
         rig.vx -= (1 + restitution) * vn * nx;
         rig.vy -= (1 + restitution) * vn * ny;
         rig.plumbVel += (nx >= 0 ? 1 : -1) * Math.min(4.0, Math.abs(vn) * 0.01);
+        if (window.Granary.Audio) window.Granary.Audio.playRebound();
       }
     }
   },

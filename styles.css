@@ -87,6 +87,20 @@ body {
   background-color: #cc241d;
 }
 
+.hud-btn {
+  background: #3c3836;
+  color: #ebdbb2;
+  border: 1px solid #5c4d3c;
+  border-radius: 3px;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.hud-btn:hover {
+  background: #504945;
+}
+
 #canvas-wrap {
   position: relative;
   width: 100%;

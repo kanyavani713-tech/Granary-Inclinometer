@@ -42,6 +42,15 @@
     document.getElementById("btn-instructions").addEventListener("click", () => {
       instructionsEl.classList.toggle("hidden");
     });
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      menuEl.classList.add("hidden");
+      resetGame();
+    });
+    const muteBtn = document.getElementById("btn-mute");
+    muteBtn.addEventListener("click", () => {
+      G.Audio.muted = !G.Audio.muted;
+      muteBtn.textContent = G.Audio.muted ? "🔇" : "🔊";
+    });
 
     window.addEventListener("keydown", (e) => {
       state.keys[e.code] = true;
@@ -132,6 +141,9 @@
     }
     G.Physics.updateRig(rig, level, state, dt);
     G.Hazards.update(rig, level, state, dt);
+    if (state.status === "WON") {
+      G.Audio.playWin();
+    }
   }
 
   function updateHUD() {

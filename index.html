@@ -22,7 +22,11 @@
       <div class="hud-group"><span class="hud-label">DELIVERY</span><span id="hud-delivery">0 / 2</span></div>
       <div class="hud-group"><span class="hud-label">HOPPER</span><span id="hud-hopper" class="status-badge">SAFE</span></div>
       <div class="hud-group"><span class="hud-label">TIME</span><span id="hud-time">--</span></div>
-      <div class="hud-group"><span id="game-status" class="status-badge">ACTIVE</span></div>
+      <div class="hud-group">
+        <button id="btn-restart" class="hud-btn" title="Restart (R)">↻</button>
+        <button id="btn-mute" class="hud-btn" title="Mute Audio">🔊</button>
+        <span id="game-status" class="status-badge">MENU</span>
+      </div>
     </header>
 
     <div id="canvas-wrap">
@@ -52,6 +56,7 @@
   </div>
 
   <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
   <script defer src="js/physics.js"></script>
   <script defer src="js/hazards.js"></script>
   <script defer src="js/level.js"></script>
