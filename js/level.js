@@ -58,8 +58,11 @@ window.Granary.Level = {
       barriers: [
         { x: 620, y: 270, width: 24, height: 70 }
       ],
-      // Terminal Discharge Gate
-      gate: { x: 830, y: 466 }
+      // Dual Delivery Destinations (Split Lanes)
+      gates: [
+        { id: "A", x: 775, y: 206, label: "LANE A", completed: false },
+        { id: "B", x: 830, y: 466, label: "LANE B", completed: false }
+      ]
     };
   },
 

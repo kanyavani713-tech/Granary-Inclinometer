@@ -364,14 +364,19 @@ window.Granary.Renderer = {
     ctx.restore();
     }
 
-    // 6. Terminal Discharge Gate
-    const gate = level.gate;
-    const gateReady = state.arraysLocked === state.totalArrays;
-    ctx.fillStyle = gateReady ? "#689d6a" : "#504945";
-    ctx.fillRect(gate.x - 18, gate.y - 36, 36, 36);
-    ctx.strokeStyle = "#ebdbb2";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(gate.x - 18, gate.y - 36, 36, 36);
+    // 6. Dual Delivery Destinations (Split Lanes)
+    for (const gate of level.gates) {
+      ctx.fillStyle = gate.completed ? "#689d6a" : "#504945";
+      ctx.fillRect(gate.x - 18, gate.y - 36, 36, 36);
+      ctx.strokeStyle = gate.completed ? "#8ec07c" : "#ebdbb2";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gate.x - 18, gate.y - 36, 36, 36);
+
+      ctx.fillStyle = "#fbf1c7";
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(gate.completed ? `${gate.label} ✓` : gate.label, gate.x, gate.y - 42);
+    }
 
     // Grain-spilling particles
     if (rig.spillParticles) {

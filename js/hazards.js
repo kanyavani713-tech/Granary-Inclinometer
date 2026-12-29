@@ -111,13 +111,28 @@ window.Granary.Hazards = {
       }
     }
 
-    // 4. Terminal Discharge Gate (Win Condition)
-    const gate = level.gate;
+    // 4. Dual Delivery Destinations (Preserve completed lanes)
+    let gatesCompleted = 0;
+    for (const gate of level.gates) {
+      if (gate.completed) {
+        gatesCompleted++;
+        continue;
+      }
+      if (
+        Math.hypot(rig.x - gate.x, rig.y - gate.y) < 34 &&
+        state.grainLoad >= cfg.GRAIN_MIN_QUOTA
+      ) {
+        gate.completed = true;
+        gatesCompleted++;
+      }
+    }
+    state.gatesCompleted = gatesCompleted;
+    state.totalGates = level.gates.length;
+
     if (
-      Math.hypot(rig.x - gate.x, rig.y - gate.y) < 34 &&
+      gatesCompleted === level.gates.length &&
       state.arraysLocked === state.totalArrays &&
-      state.switchbacksGraded === state.totalSwitchbacks &&
-      state.grainLoad >= cfg.GRAIN_MIN_QUOTA
+      state.switchbacksGraded === state.totalSwitchbacks
     ) {
       state.status = "WON";
     }
