@@ -136,6 +136,19 @@ window.Granary.Renderer = {
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(seg.x2, seg.y2);
       ctx.stroke();
+
+      if (seg.isSwitchback) {
+        const mx = (seg.x1 + seg.x2) / 2;
+        const my = (seg.y1 + seg.y2) / 2 - 16;
+        const prog = seg.graded ? 1 : (seg.gradeProgress || 0);
+        ctx.fillStyle = "rgba(24, 22, 20, 0.75)";
+        ctx.fillRect(mx - 28, my - 10, 56, 14);
+        ctx.fillStyle = seg.graded ? "#8ec07c" : "#fabd2f";
+        ctx.fillRect(mx - 26, my + 1, 52 * prog, 2);
+        ctx.font = "bold 9px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(seg.graded ? "GRADED ✓" : `${seg.targetInclination}°`, mx, my - 1);
+      }
     }
 
     // 2b. Rectangular Structural Barriers

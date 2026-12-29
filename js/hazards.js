@@ -52,9 +52,15 @@ window.Granary.Hazards = {
       const minX = Math.min(seg.x1, seg.x2);
       const maxX = Math.max(seg.x1, seg.x2);
       const onSwitchback = rig.onGround && rig.x >= minX && rig.x <= maxX;
-      if (onSwitchback && rig.stability >= 50 && Math.abs(plumbDeg) <= 18) {
-        seg.graded = true;
-        gradedCount++;
+      const slopeDeg = (rig.slopeAngle * 180) / Math.PI;
+      const slopeAligned = Math.abs(slopeDeg - seg.targetInclination) <= 8;
+
+      if (onSwitchback && slopeAligned && rig.stability >= 50 && Math.abs(plumbDeg) <= 18) {
+        seg.gradeProgress = Math.min(1, (seg.gradeProgress || 0) + dt * 0.9);
+        if (seg.gradeProgress >= 1) {
+          seg.graded = true;
+          gradedCount++;
+        }
       }
     }
     state.switchbacksGraded = gradedCount;
