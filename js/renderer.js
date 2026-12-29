@@ -144,15 +144,78 @@ window.Granary.Renderer = {
       ctx.stroke();
     }
 
-    // 4. Silo-Chute Inclinometer Arrays
+    // 4. Silo-Chute Inclinometer Arrays & Circular Gauges
     for (const arr of level.arrays) {
-      ctx.fillStyle = arr.locked ? "rgba(104, 157, 106, 0.25)" : "rgba(215, 153, 33, 0.18)";
+      ctx.fillStyle = arr.locked
+        ? "rgba(104, 157, 106, 0.25)"
+        : arr.aligned
+        ? "rgba(142, 192, 124, 0.22)"
+        : "rgba(215, 153, 33, 0.18)";
       ctx.fillRect(arr.x, arr.y - 36, arr.width, 36);
 
       // Lock-in progress bar
       const ratio = arr.locked ? 1 : arr.progress / cfg.ARRAY_LOCK_TIME;
-      ctx.fillStyle = arr.locked ? "#8ec07c" : "#fabd2f";
+      ctx.fillStyle = arr.locked || arr.aligned ? "#8ec07c" : "#fabd2f";
       ctx.fillRect(arr.x, arr.y - 42, arr.width * ratio, 4);
+
+      // Circular Inclinometer Gauge above array
+      const gx = arr.x + arr.width / 2;
+      const gy = arr.y - 74;
+      const gr = 22;
+
+      ctx.save();
+      ctx.translate(gx, gy);
+
+      // Gauge housing
+      ctx.beginPath();
+      ctx.arc(0, 0, gr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(29, 26, 23, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = arr.locked ? "#8ec07c" : arr.aligned ? "#b8bb26" : "#a89984";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Target tolerance arc
+      const tolRad = (arr.tolerance * Math.PI) / 180;
+      const targetRad = Math.PI / 2 + (arr.targetAngle * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.arc(0, 0, gr - 4, targetRad - tolRad, targetRad + tolRad);
+      ctx.strokeStyle = arr.aligned || arr.locked ? "#8ec07c" : "#fabd2f";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Angular tick markings (-30, -15, 0, +15, +30 deg)
+      ctx.strokeStyle = "#ebdbb2";
+      ctx.lineWidth = 1;
+      for (let deg = -30; deg <= 30; deg += 15) {
+        const a = Math.PI / 2 + (deg * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (gr - 6), Math.sin(a) * (gr - 6));
+        ctx.lineTo(Math.cos(a) * (gr - 1), Math.sin(a) * (gr - 1));
+        ctx.stroke();
+      }
+
+      // Suspended plumb-bob needle inside gauge
+      const needleRad = Math.PI / 2 + (arr.currentInclination * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(needleRad) * (gr - 5), Math.sin(needleRad) * (gr - 5));
+      ctx.strokeStyle = arr.aligned || arr.locked ? "#8ec07c" : "#fb4934";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Real-time slope readout & status
+      ctx.fillStyle = "#fbf1c7";
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      const label = arr.locked
+        ? "LOCKED"
+        : arr.active
+        ? `${arr.currentInclination.toFixed(1)}°`
+        : "IDLE";
+      ctx.fillText(label, 0, -gr - 5);
+
+      ctx.restore();
     }
 
     // 5. Clogged Auger Hoppers (animated rotating blades)

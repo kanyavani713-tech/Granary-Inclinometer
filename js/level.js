@@ -25,8 +25,16 @@ window.Granary.Level = {
       ],
       // Silo-Chute Inclinometer Arrays
       arrays: [
-        { x: 400, y: 192, width: 140, progress: 0, locked: false },
-        { x: 240, y: 418, width: 140, progress: 0, locked: false }
+        {
+          x: 400, y: 192, width: 140,
+          currentInclination: 0, targetAngle: 0, tolerance: 6.0,
+          active: false, aligned: false, progress: 0, locked: false
+        },
+        {
+          x: 240, y: 418, width: 140,
+          currentInclination: 0, targetAngle: 0, tolerance: 6.0,
+          active: false, aligned: false, progress: 0, locked: false
+        }
       ],
       // Clogged Auger Hoppers
       augers: [

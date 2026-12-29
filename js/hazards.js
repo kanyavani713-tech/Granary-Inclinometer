@@ -9,8 +9,11 @@ window.Granary.Hazards = {
 
     // 1. Silo-Chute Inclinometer Arrays
     let lockedCount = 0;
+    const plumbDeg = (rig.plumbAngle * 180) / Math.PI;
     for (const arr of level.arrays) {
       if (arr.locked) {
+        arr.active = false;
+        arr.aligned = true;
         lockedCount++;
         continue;
       }
@@ -19,8 +22,12 @@ window.Granary.Hazards = {
         rig.x <= arr.x + arr.width &&
         Math.abs(rig.y - arr.y) < 48;
 
-      const plumbDeg = Math.abs((rig.plumbAngle * 180) / Math.PI);
-      if (inZone && plumbDeg <= cfg.ARRAY_TOLERANCE_DEG) {
+      arr.active = inZone;
+      arr.currentInclination = plumbDeg;
+      const diff = Math.abs(arr.currentInclination - arr.targetAngle);
+      arr.aligned = inZone && diff <= (arr.tolerance || cfg.ARRAY_TOLERANCE_DEG);
+
+      if (arr.aligned) {
         arr.progress = Math.min(cfg.ARRAY_LOCK_TIME, arr.progress + dt);
         if (arr.progress >= cfg.ARRAY_LOCK_TIME) {
           arr.locked = true;
