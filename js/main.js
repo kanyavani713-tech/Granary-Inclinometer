@@ -10,6 +10,7 @@
   let rig, level;
   let lastTime = 0;
   let accumulator = 0;
+  let transitionTimer = 0;
 
   // HUD elements
   let grainBarEl, grainValueEl, plumbAngleEl, arraysLockedEl, statusEl;
@@ -27,6 +28,12 @@
     window.addEventListener("keydown", (e) => {
       state.keys[e.code] = true;
       if (e.code === "KeyR") {
+        resetGame();
+      } else if (e.code === "Digit1") {
+        state.currentLevel = 1;
+        resetGame();
+      } else if (e.code === "Digit2") {
+        state.currentLevel = 2;
         resetGame();
       } else if (e.code === "Space" && state.status === "ACTIVE") {
         e.preventDefault();
@@ -69,19 +76,41 @@
   }
 
   function resetGame() {
-    level = G.Level.createLevel1();
+    level = G.Level.getLevel(state.currentLevel);
     rig = G.Physics.createRig(level.spawn.x, level.spawn.y);
 
     state.status = "ACTIVE";
+    state.timeRemaining = level.timeLimit || null;
     state.loseReason = "";
     state.grainLoad = cfg.GRAIN_START;
     state.arraysLocked = 0;
     state.totalArrays = level.arrays.length;
+    state.switchbacksGraded = 0;
+    state.totalSwitchbacks = level.segments.filter((s) => s.isSwitchback).length;
+    state.gatesCompleted = 0;
+    state.totalGates = level.gates.length;
+    transitionTimer = 0;
     updateHUD();
   }
 
   function update(dt) {
+    if (state.status === "WON" && state.currentLevel === 1) {
+      transitionTimer += dt;
+      if (transitionTimer >= 2.5) {
+        state.currentLevel = 2;
+        resetGame();
+      }
+      return;
+    }
     if (state.status !== "ACTIVE") return;
+    if (state.timeRemaining !== null) {
+      state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+      if (state.timeRemaining <= 0) {
+        state.status = "LOST";
+        state.loseReason = "150s time limit expired!";
+        return;
+      }
+    }
     G.Physics.updateRig(rig, level, state, dt);
     G.Hazards.update(rig, level, state, dt);
   }

@@ -533,6 +533,13 @@ window.Granary.Renderer = {
       ctx.fillText("⚠ TIPPING RISK", rig.x, rig.y - 26);
     }
 
+    // Level & Time Limit Display
+    if (state.timeRemaining !== null) {
+      ctx.fillStyle = state.timeRemaining <= 20 ? "#fb4934" : "#fbf1c7";
+      ctx.font = "bold 13px Segoe UI, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`LVL ${state.currentLevel}  TIME: ${state.timeRemaining.toFixed(1)}s`, cfg.CANVAS_WIDTH - 16, 26);
+    }
     // 8. Win / Lose Overlay
     if (state.status !== "ACTIVE") {
       ctx.fillStyle = "rgba(24, 22, 20, 0.72)";
@@ -549,7 +556,9 @@ window.Granary.Renderer = {
       ctx.fillStyle = "#d5c4a1";
       ctx.fillText(
         state.status === "WON"
-          ? "Press R to run another calibration."
+          ? state.currentLevel === 1
+            ? "LEVEL 1 COMPLETE! Advancing to Level 2..."
+            : "ALL LEVELS COMPLETE! Press R to replay."
           : state.loseReason + " Press R to retry.",
         cfg.CANVAS_WIDTH / 2,
         cfg.CANVAS_HEIGHT / 2 + 22

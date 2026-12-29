@@ -40,6 +40,8 @@ window.Granary.CONFIG = {
 
 window.Granary.GAME_STATE = {
   status: "ACTIVE", // "ACTIVE" | "WON" | "LOST"
+  currentLevel: 1,
+  timeRemaining: null,
   loseReason: "",
   grainLoad: 100,
   arraysLocked: 0,
