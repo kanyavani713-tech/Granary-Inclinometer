@@ -85,6 +85,26 @@ window.Granary.Physics = {
       this.resolveBumperRebound(rig, bumper, cfg.BUMPER_RESTITUTION);
     }
 
+    // 5b. Rectangular Structural Barriers (AABB Collision)
+    if (level.barriers) {
+      for (const box of level.barriers) {
+        this.resolveAABBCollision(rig, box);
+      }
+    }
+
+    // 5c. Environmental Boundaries (Left, Right, Ceiling)
+    if (rig.x < rig.radius) {
+      rig.x = rig.radius;
+      if (rig.vx < 0) rig.vx = -rig.vx * 0.4;
+    } else if (rig.x > cfg.CANVAS_WIDTH - rig.radius) {
+      rig.x = cfg.CANVAS_WIDTH - rig.radius;
+      if (rig.vx > 0) rig.vx = -rig.vx * 0.4;
+    }
+    if (rig.y < rig.radius) {
+      rig.y = rig.radius;
+      if (rig.vy < 0) rig.vy = 0;
+    }
+
     // 6. Plumb-Bob Pendulum & Dynamic Grain Load Slosh
     const prevSlope = rig.slopeAngle;
     const slopeDelta = (rig.slopeAngle - prevSlope) * 12;
@@ -203,6 +223,28 @@ window.Granary.Physics = {
         rig.vx -= (1 + restitution) * vn * nx;
         rig.vy -= (1 + restitution) * vn * ny;
         rig.plumbVel += (nx >= 0 ? 1 : -1) * Math.min(4.0, Math.abs(vn) * 0.01);
+      }
+    }
+  },
+
+  resolveAABBCollision(rig, box) {
+    const closestX = Math.max(box.x, Math.min(rig.x, box.x + box.width));
+    const closestY = Math.max(box.y, Math.min(rig.y, box.y + box.height));
+    const dx = rig.x - closestX;
+    const dy = rig.y - closestY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < rig.radius && dist > 0.0001) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const overlap = rig.radius - dist;
+      rig.x += nx * overlap;
+      rig.y += ny * overlap;
+
+      const vn = rig.vx * nx + rig.vy * ny;
+      if (vn < 0) {
+        rig.vx -= 1.3 * vn * nx;
+        rig.vy -= 1.3 * vn * ny;
       }
     }
   }

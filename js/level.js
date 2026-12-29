@@ -44,6 +44,10 @@ window.Granary.Level = {
       winds: [
         { x: 520, y: 100, width: 80, height: 110, force: 3.2 }
       ],
+      // Rectangular Structural Barriers
+      barriers: [
+        { x: 620, y: 270, width: 24, height: 70 }
+      ],
       // Terminal Discharge Gate
       gate: { x: 830, y: 466 }
     };

@@ -138,6 +138,17 @@ window.Granary.Renderer = {
       ctx.stroke();
     }
 
+    // 2b. Rectangular Structural Barriers
+    if (level.barriers) {
+      ctx.fillStyle = "#504945";
+      ctx.strokeStyle = "#a89984";
+      ctx.lineWidth = 2;
+      for (const box of level.barriers) {
+        ctx.fillRect(box.x, box.y, box.width, box.height);
+        ctx.strokeRect(box.x, box.y, box.width, box.height);
+      }
+    }
+
     // 3. Angled Bumper Walls & Rebound Direction Indicators
     for (const bumper of level.bumpers) {
       const pts = window.Granary.Level.getBumperEndpoints(bumper);
