@@ -4,9 +4,116 @@
 window.Granary = window.Granary || {};
 
 window.Granary.Renderer = {
+  particles: null,
+
+  initParticles(cfg) {
+    this.particles = [];
+    for (let i = 0; i < 45; i++) {
+      this.particles.push({
+        x: Math.random() * cfg.CANVAS_WIDTH,
+        y: Math.random() * cfg.CANVAS_HEIGHT,
+        r: 0.8 + Math.random() * 1.6,
+        vx: -8 + Math.random() * 16,
+        vy: 6 + Math.random() * 14,
+        alpha: 0.15 + Math.random() * 0.35
+      });
+    }
+  },
+
+  drawBackdrop(ctx, cfg, time) {
+    // Warm industrial ambient gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, cfg.CANVAS_HEIGHT);
+    bgGrad.addColorStop(0, "#1c1814");
+    bgGrad.addColorStop(1, "#12100e");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+
+    // Large background storage silos (low contrast)
+    const silos = [
+      { x: 60, w: 110, top: 40 },
+      { x: 200, w: 130, top: 20 },
+      { x: 740, w: 140, top: 30 }
+    ];
+    for (const s of silos) {
+      const grad = ctx.createLinearGradient(s.x, 0, s.x + s.w, 0);
+      grad.addColorStop(0, "#1f1b17");
+      grad.addColorStop(0.45, "#2b251f");
+      grad.addColorStop(1, "#181512");
+      ctx.fillStyle = grad;
+      ctx.fillRect(s.x, s.top, s.w, cfg.CANVAS_HEIGHT - s.top);
+
+      // Corrugated horizontal bands
+      ctx.strokeStyle = "rgba(92, 77, 60, 0.22)";
+      ctx.lineWidth = 1;
+      for (let y = s.top + 20; y < cfg.CANVAS_HEIGHT; y += 24) {
+        ctx.beginPath();
+        ctx.moveTo(s.x, y);
+        ctx.lineTo(s.x + s.w, y);
+        ctx.stroke();
+      }
+    }
+
+    // Metallic support truss beams
+    ctx.strokeStyle = "rgba(80, 73, 69, 0.25)";
+    ctx.lineWidth = 2;
+    for (let x = 140; x < cfg.CANVAS_WIDTH; x += 220) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, cfg.CANVAS_HEIGHT);
+      ctx.moveTo(x + 28, 0);
+      ctx.lineTo(x + 28, cfg.CANVAS_HEIGHT);
+      for (let y = 0; y < cfg.CANVAS_HEIGHT; y += 40) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 28, y + 40);
+        ctx.moveTo(x + 28, y);
+        ctx.lineTo(x, y + 40);
+      }
+      ctx.stroke();
+    }
+
+    // Animated background conveyor belt
+    const beltY = 120;
+    ctx.fillStyle = "rgba(40, 35, 30, 0.6)";
+    ctx.fillRect(340, beltY, 260, 10);
+    ctx.strokeStyle = "rgba(215, 153, 33, 0.25)";
+    ctx.lineWidth = 2;
+    const offset = (time * 40) % 20;
+    for (let bx = 345 + offset; bx < 595; bx += 20) {
+      ctx.beginPath();
+      ctx.moveTo(bx, beltY + 2);
+      ctx.lineTo(bx + 6, beltY + 8);
+      ctx.stroke();
+    }
+
+    // Warm overhead lamp cones
+    const lamps = [240, 560, 820];
+    for (const lx of lamps) {
+      const cone = ctx.createRadialGradient(lx, 0, 10, lx, 160, 260);
+      cone.addColorStop(0, "rgba(250, 189, 47, 0.10)");
+      cone.addColorStop(1, "rgba(250, 189, 47, 0)");
+      ctx.fillStyle = cone;
+      ctx.fillRect(lx - 260, 0, 520, 420);
+    }
+
+    // Ambient floating grain dust particles
+    if (!this.particles) this.initParticles(cfg);
+    for (const p of this.particles) {
+      p.x = (p.x + p.vx * 0.016 + cfg.CANVAS_WIDTH) % cfg.CANVAS_WIDTH;
+      p.y = (p.y + p.vy * 0.016) % cfg.CANVAS_HEIGHT;
+      ctx.fillStyle = `rgba(250, 189, 47, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+
   render(ctx, rig, level, state) {
     const cfg = window.Granary.CONFIG;
+    const time = performance.now() * 0.001;
     ctx.clearRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+
+    // 0. Industrial Grain Elevator Backdrop & Particles
+    this.drawBackdrop(ctx, cfg, time);
 
     // 1. Crosswind Shafts
     for (const wind of level.winds) {
@@ -48,20 +155,34 @@ window.Granary.Renderer = {
       ctx.fillRect(arr.x, arr.y - 42, arr.width * ratio, 4);
     }
 
-    // 5. Clogged Auger Hoppers
+    // 5. Clogged Auger Hoppers (animated rotating blades)
     for (const auger of level.augers) {
       ctx.beginPath();
       ctx.arc(auger.x, auger.y, auger.auraRadius, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(204, 36, 29, 0.08)";
       ctx.fill();
 
+      ctx.save();
+      ctx.translate(auger.x, auger.y);
+      ctx.rotate(time * 3.5);
       ctx.beginPath();
-      ctx.arc(auger.x, auger.y, auger.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#cc241d";
+      ctx.arc(0, 0, auger.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#9d0006";
       ctx.fill();
       ctx.strokeStyle = "#fb4934";
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // Auger screw blades
+      ctx.beginPath();
+      ctx.moveTo(-auger.radius + 3, 0);
+      ctx.lineTo(auger.radius - 3, 0);
+      ctx.moveTo(0, -auger.radius + 3);
+      ctx.lineTo(0, auger.radius - 3);
+      ctx.strokeStyle = "#fabd2f";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 6. Terminal Discharge Gate
