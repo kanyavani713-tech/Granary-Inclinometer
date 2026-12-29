@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Granary Inclinometer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-group">
+        <span class="hud-label">GRAIN LOAD</span>
+        <div class="meter-track"><div id="grain-bar" class="meter-fill"></div></div>
+        <span id="grain-value">100%</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">PLUMB-BOB</span>
+        <span id="plumb-angle">0.0°</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">ARRAYS LOCKED</span>
+        <span id="arrays-locked">0 / 2</span>
+      </div>
+      <div class="hud-group">
+        <span id="game-status" class="status-badge">ACTIVE</span>
+      </div>
+    </header>
+
+    <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <footer id="controls-bar">
+      <span><strong>A/D</strong> Drive</span>
+      <span><strong>Q/E</strong> Counter-Lean</span>
+      <span><strong>Space</strong> Brake</span>
+      <span><strong>Shift</strong> Pneumatic Launch</span>
+      <span><strong>R</strong> Restart</span>
+    </footer>
+  </div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/hazards.js"></script>
+  <script defer src="js/level.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

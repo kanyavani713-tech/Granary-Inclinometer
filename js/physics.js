@@ -1,0 +1,181 @@
+/**
+ * Physics module: load movement, plumb-bob balance, rebound physics, and collision detection.
+ */
+window.Granary = window.Granary || {};
+
+window.Granary.Physics = {
+  createRig(x, y) {
+    return {
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      radius: 16,
+      tilt: 0,          // Chassis roll angle (rad)
+      leanInput: 0,
+      onGround: false,
+      slopeAngle: 0,
+      // Plumb-bob pendulum state (angle relative to vertical, 0 = straight down)
+      plumbAngle: 0,
+      plumbVel: 0
+    };
+  },
+
+  updateRig(rig, level, state, dt) {
+    const cfg = window.Granary.CONFIG;
+    const keys = state.keys;
+
+    // 1. Drive / Throttle & Brake
+    let drive = 0;
+    if (keys["KeyA"] || keys["ArrowLeft"]) drive -= 1;
+    if (keys["KeyD"] || keys["ArrowRight"]) drive += 1;
+
+    if (rig.onGround) {
+      rig.vx += drive * cfg.RIG_ACCEL * dt;
+      rig.vx *= Math.pow(cfg.RIG_FRICTION, dt * 60);
+    } else {
+      rig.vx += drive * cfg.RIG_ACCEL * 0.35 * dt;
+    }
+
+    if (keys["Space"]) {
+      rig.vx *= Math.pow(cfg.BRAKE_DAMPING, dt * 60);
+    }
+
+    rig.vx = Math.max(-cfg.RIG_MAX_SPEED, Math.min(cfg.RIG_MAX_SPEED, rig.vx));
+
+    // 2. Counter-Lean
+    let lean = 0;
+    if (keys["KeyQ"] || keys["ArrowUp"]) lean -= 1;
+    if (keys["KeyE"] || keys["ArrowDown"]) lean += 1;
+    rig.leanInput = lean;
+    rig.tilt += lean * cfg.LEAN_SPEED * dt;
+
+    // Gently relax tilt toward slope angle when on ground and not leaning
+    if (rig.onGround && lean === 0) {
+      rig.tilt += (rig.slopeAngle - rig.tilt) * Math.min(1, dt * 4);
+    }
+
+    // Check tip-over lose condition
+    if (Math.abs(rig.tilt) >= cfg.MAX_TILT_RAD) {
+      state.status = "LOST";
+      state.loseReason = "Rig capsized on slope!";
+      return;
+    }
+
+    // 3. Gravity & Integration
+    rig.vy += cfg.GRAVITY * dt;
+    rig.x += rig.vx * dt;
+    rig.y += rig.vy * dt;
+
+    // 4. Terrain / Slope Collision Detection
+    rig.onGround = false;
+    for (const seg of level.segments) {
+      this.resolveSegmentCollision(rig, seg);
+    }
+
+    // 5. Angled Bumper Wall Rebound Physics
+    for (const bumper of level.bumpers) {
+      this.resolveBumperRebound(rig, bumper, cfg.BUMPER_RESTITUTION);
+    }
+
+    // 6. Plumb-Bob Pendulum Balance Mechanics
+    const horizAccel = drive * 0.8 + Math.sin(rig.tilt) * 1.4;
+    const angularAccel = -cfg.PLUMB_GRAVITY_FACTOR * Math.sin(rig.plumbAngle) - horizAccel;
+    rig.plumbVel += angularAccel * dt;
+    rig.plumbVel *= Math.pow(cfg.PLUMB_DAMPING, dt * 60);
+    rig.plumbAngle += rig.plumbVel * dt;
+
+    // 7. Grain Load Stability (sloshing & spilling)
+    const effectiveTilt = Math.abs(rig.tilt) + Math.abs(rig.plumbAngle) * 0.35;
+    if (effectiveTilt > cfg.GRAIN_SLOSH_THRESHOLD) {
+      state.grainLoad = Math.max(0, state.grainLoad - cfg.GRAIN_SPILL_RATE * dt);
+      if (state.grainLoad < cfg.GRAIN_MIN_QUOTA) {
+        state.status = "LOST";
+        state.loseReason = "Grain load dropped below 70% quota!";
+      }
+    }
+
+    // 8. World Bounds
+    if (rig.y > cfg.CANVAS_HEIGHT + 60) {
+      state.status = "LOST";
+      state.loseReason = "Fell into unguarded elevator shaft!";
+    }
+  },
+
+  triggerLaunch(rig) {
+    const cfg = window.Granary.CONFIG;
+    if (!rig.onGround) return;
+    // Launch upward and forward along current facing/tilt
+    const angle = -Math.PI / 2 + rig.tilt * 0.8;
+    rig.vx += Math.cos(angle) * cfg.LAUNCH_IMPULSE * 0.55;
+    rig.vy = Math.sin(angle) * cfg.LAUNCH_IMPULSE;
+    rig.onGround = false;
+  },
+
+  resolveSegmentCollision(rig, seg) {
+    const dx = seg.x2 - seg.x1;
+    const dy = seg.y2 - seg.y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return;
+
+    let t = ((rig.x - seg.x1) * dx + (rig.y - seg.y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+
+    const closestX = seg.x1 + t * dx;
+    const closestY = seg.y1 + t * dy;
+    const distX = rig.x - closestX;
+    const distY = rig.y - closestY;
+    const dist = Math.hypot(distX, distY);
+
+    if (dist < rig.radius && dist > 0.0001) {
+      const nx = distX / dist;
+      const ny = distY / dist;
+      const overlap = rig.radius - dist;
+
+      rig.x += nx * overlap;
+      rig.y += ny * overlap;
+
+      const vn = rig.vx * nx + rig.vy * ny;
+      if (vn < 0) {
+        rig.vx -= vn * nx;
+        rig.vy -= vn * ny;
+      }
+
+      if (ny < -0.3) {
+        rig.onGround = true;
+        rig.slopeAngle = Math.atan2(dy, dx);
+      }
+    }
+  },
+
+  resolveBumperRebound(rig, bumper, restitution) {
+    const dx = bumper.x2 - bumper.x1;
+    const dy = bumper.y2 - bumper.y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return;
+
+    let t = ((rig.x - bumper.x1) * dx + (rig.y - bumper.y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+
+    const closestX = bumper.x1 + t * dx;
+    const closestY = bumper.y1 + t * dy;
+    const distX = rig.x - closestX;
+    const distY = rig.y - closestY;
+    const dist = Math.hypot(distX, distY);
+
+    if (dist < rig.radius + 4 && dist > 0.0001) {
+      const nx = distX / dist;
+      const ny = distY / dist;
+      const overlap = rig.radius + 4 - dist;
+
+      rig.x += nx * overlap;
+      rig.y += ny * overlap;
+
+      const vn = rig.vx * nx + rig.vy * ny;
+      if (vn < 0) {
+        rig.vx -= (1 + restitution) * vn * nx;
+        rig.vy -= (1 + restitution) * vn * ny;
+      }
+    }
+  }
+};
