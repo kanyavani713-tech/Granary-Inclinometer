@@ -36,7 +36,9 @@ window.Granary.Physics = {
     if (keys["KeyD"] || keys["ArrowRight"]) drive += 1;
 
     if (rig.onGround) {
-      rig.vx += drive * cfg.RIG_ACCEL * dt;
+      // Slope-dependent gravity component + momentum & friction
+      const slopeAccel = cfg.GRAVITY * Math.sin(rig.slopeAngle) * 0.55;
+      rig.vx += (drive * cfg.RIG_ACCEL + slopeAccel) * dt;
       rig.vx *= Math.pow(cfg.RIG_FRICTION, dt * 60);
       rig.vx = Math.max(-cfg.RIG_MAX_SPEED, Math.min(cfg.RIG_MAX_SPEED, rig.vx));
     }
@@ -60,8 +62,15 @@ window.Granary.Physics = {
       return;
     }
 
-    // 3. Gravity & Integration
+    // 3. Gravity, Controlled Speed Limits & Integration
     rig.vy += cfg.GRAVITY * dt;
+    const speed = Math.hypot(rig.vx, rig.vy);
+    const maxTotalSpeed = 620;
+    if (speed > maxTotalSpeed) {
+      const scale = maxTotalSpeed / speed;
+      rig.vx *= scale;
+      rig.vy *= scale;
+    }
     rig.x += rig.vx * dt;
     rig.y += rig.vy * dt;
 
@@ -94,8 +103,9 @@ window.Granary.Physics = {
     rig.loadSloshVel *= Math.pow(sloshDamping, dt * 60);
     rig.loadSlosh += rig.loadSloshVel * dt;
 
-    // 7. Grain Load Stability (sloshing & spilling)
-    const effectiveTilt = Math.abs(rig.tilt) + Math.abs(rig.plumbAngle) * 0.35 + Math.abs(rig.loadSlosh) * 0.25;
+    // 7. Grain Load Stability (speed, sloshing & spilling)
+    const speedFactor = Math.min(1, Math.hypot(rig.vx, rig.vy) / cfg.RIG_MAX_SPEED) * 0.18;
+    const effectiveTilt = Math.abs(rig.tilt) + Math.abs(rig.plumbAngle) * 0.35 + Math.abs(rig.loadSlosh) * 0.25 + speedFactor;
     rig.stability = Math.max(0, Math.min(100, 100 - (effectiveTilt / cfg.MAX_TILT_RAD) * 100));
     if (effectiveTilt > cfg.GRAIN_SLOSH_THRESHOLD) {
       state.grainLoad = Math.max(0, state.grainLoad - cfg.GRAIN_SPILL_RATE * dt);
