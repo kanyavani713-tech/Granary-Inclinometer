@@ -84,16 +84,21 @@ window.Granary.Physics = {
     }
 
     // 6. Plumb-Bob Pendulum & Dynamic Grain Load Slosh
-    const horizAccel = drive * 0.8 + Math.sin(rig.tilt) * 1.4;
-    const angularAccel = -cfg.PLUMB_GRAVITY_FACTOR * Math.sin(rig.plumbAngle) - horizAccel;
+    const prevSlope = rig.slopeAngle;
+    const slopeDelta = (rig.slopeAngle - prevSlope) * 12;
+    const horizAccel = drive * 0.8 + Math.sin(rig.tilt) * 1.4 + slopeDelta;
+    const counterTorque = lean * 2.4; // Counterweight stabilization control
+    const angularAccel = -cfg.PLUMB_GRAVITY_FACTOR * Math.sin(rig.plumbAngle) - horizAccel + counterTorque;
     rig.plumbVel += angularAccel * dt;
     rig.plumbVel *= Math.pow(cfg.PLUMB_DAMPING, dt * 60);
     rig.plumbAngle += rig.plumbVel * dt;
 
-    // Grain load sloshes in response to acceleration, slope, and impacts
-    const sloshAccel = -18 * rig.loadSlosh - horizAccel * 1.6;
+    // Successful balancing improves grain load stability
+    const plumbDeg = Math.abs((rig.plumbAngle * 180) / Math.PI);
+    const sloshDamping = plumbDeg <= cfg.ARRAY_TOLERANCE_DEG ? 0.86 : 0.94;
+    const sloshAccel = -18 * rig.loadSlosh - horizAccel * 1.4;
     rig.loadSloshVel += sloshAccel * dt;
-    rig.loadSloshVel *= Math.pow(0.92, dt * 60);
+    rig.loadSloshVel *= Math.pow(sloshDamping, dt * 60);
     rig.loadSlosh += rig.loadSloshVel * dt;
 
     // 7. Grain Load Stability (sloshing & spilling)
@@ -151,6 +156,10 @@ window.Granary.Physics = {
       if (vn < 0) {
         rig.vx -= vn * nx;
         rig.vy -= vn * ny;
+        // Sudden collision disturbs plumb-bob
+        if (Math.abs(vn) > 90) {
+          rig.plumbVel += (rig.vx >= 0 ? 1 : -1) * Math.min(3.0, Math.abs(vn) * 0.008);
+        }
       }
 
       if (ny < -0.3) {
@@ -187,6 +196,7 @@ window.Granary.Physics = {
       if (vn < 0) {
         rig.vx -= (1 + restitution) * vn * nx;
         rig.vy -= (1 + restitution) * vn * ny;
+        rig.plumbVel += (nx >= 0 ? 1 : -1) * Math.min(4.0, Math.abs(vn) * 0.01);
       }
     }
   }

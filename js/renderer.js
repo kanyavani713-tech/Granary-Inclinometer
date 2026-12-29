@@ -297,9 +297,42 @@ window.Granary.Renderer = {
     ctx.fill();
     ctx.restore();
 
+    // Balance Zone Arcs (Safe / Warning / Critical)
+    const arcR = cfg.PLUMB_LENGTH + 4;
+    const critRad = (32 * Math.PI) / 180;
+    const warnRad = (18 * Math.PI) / 180;
+    const safeRad = (cfg.ARRAY_TOLERANCE_DEG * Math.PI) / 180;
+
+    ctx.lineWidth = 3;
+    // Critical zone (red)
+    ctx.beginPath();
+    ctx.arc(0, 0, arcR, Math.PI / 2 - critRad, Math.PI / 2 + critRad);
+    ctx.strokeStyle = "rgba(251, 73, 52, 0.5)";
+    ctx.stroke();
+
+    // Warning zone (amber)
+    ctx.beginPath();
+    ctx.arc(0, 0, arcR, Math.PI / 2 - warnRad, Math.PI / 2 + warnRad);
+    ctx.strokeStyle = "rgba(250, 189, 47, 0.7)";
+    ctx.stroke();
+
+    // Safe zone (green)
+    ctx.beginPath();
+    ctx.arc(0, 0, arcR, Math.PI / 2 - safeRad, Math.PI / 2 + safeRad);
+    ctx.strokeStyle = "rgba(142, 192, 124, 0.9)";
+    ctx.stroke();
+
     // Suspended Plumb-Bob
     const bobX = Math.sin(rig.plumbAngle) * cfg.PLUMB_LENGTH;
     const bobY = Math.cos(rig.plumbAngle) * cfg.PLUMB_LENGTH;
+    const plumbDeg = Math.abs((rig.plumbAngle * 180) / Math.PI);
+    const bobColor =
+      plumbDeg <= cfg.ARRAY_TOLERANCE_DEG
+        ? "#8ec07c"
+        : plumbDeg <= 18
+        ? "#fabd2f"
+        : "#fb4934";
+
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(bobX, bobY);
@@ -309,7 +342,7 @@ window.Granary.Renderer = {
 
     ctx.beginPath();
     ctx.arc(bobX, bobY, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#fabd2f";
+    ctx.fillStyle = bobColor;
     ctx.fill();
 
     ctx.restore();
