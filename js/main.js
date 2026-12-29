@@ -42,7 +42,18 @@
       const rect = canvas.getBoundingClientRect();
       state.mouse.x = ((e.clientX - rect.left) / rect.width) * cfg.CANVAS_WIDTH;
       state.mouse.y = ((e.clientY - rect.top) / rect.height) * cfg.CANVAS_HEIGHT;
+
+      if (state.mouse.down && level) {
+        for (const b of level.bumpers) {
+          if (b.adjustable && Math.hypot(state.mouse.x - b.x, state.mouse.y - b.y) < 70) {
+            b.angle = Math.atan2(state.mouse.y - b.y, state.mouse.x - b.x);
+          }
+        }
+      }
     });
+
+    canvas.addEventListener("mousedown", () => { state.mouse.down = true; });
+    window.addEventListener("mouseup", () => { state.mouse.down = false; });
 
     resetGame();
     resizeCanvas();

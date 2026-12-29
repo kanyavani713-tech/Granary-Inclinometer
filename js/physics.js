@@ -173,17 +173,18 @@ window.Granary.Physics = {
     }
   },
 
-  resolveBumperRebound(rig, bumper, restitution) {
-    const dx = bumper.x2 - bumper.x1;
-    const dy = bumper.y2 - bumper.y1;
+  resolveBumperRebound(rig, bumper, defaultRestitution) {
+    const pts = window.Granary.Level.getBumperEndpoints(bumper);
+    const dx = pts.x2 - pts.x1;
+    const dy = pts.y2 - pts.y1;
     const lenSq = dx * dx + dy * dy;
     if (lenSq === 0) return;
 
-    let t = ((rig.x - bumper.x1) * dx + (rig.y - bumper.y1) * dy) / lenSq;
+    let t = ((rig.x - pts.x1) * dx + (rig.y - pts.y1) * dy) / lenSq;
     t = Math.max(0, Math.min(1, t));
 
-    const closestX = bumper.x1 + t * dx;
-    const closestY = bumper.y1 + t * dy;
+    const closestX = pts.x1 + t * dx;
+    const closestY = pts.y1 + t * dy;
     const distX = rig.x - closestX;
     const distY = rig.y - closestY;
     const dist = Math.hypot(distX, distY);
@@ -196,6 +197,7 @@ window.Granary.Physics = {
       rig.x += nx * overlap;
       rig.y += ny * overlap;
 
+      const restitution = bumper.restitution || defaultRestitution;
       const vn = rig.vx * nx + rig.vy * ny;
       if (vn < 0) {
         rig.vx -= (1 + restitution) * vn * nx;

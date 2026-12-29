@@ -20,8 +20,8 @@ window.Granary.Level = {
       ],
       // Angled bumper walls for indirect rebounds
       bumpers: [
-        { x1: 890, y1: 210, x2: 920, y2: 310 },  // Right shaft bumper
-        { x1: 110, y1: 370, x2: 150, y2: 440 }   // Left return bumper
+        { x: 905, y: 260, length: 100, angle: 1.28, restitution: 0.95, adjustable: true },  // Right shaft bumper
+        { x: 130, y: 405, length: 82, angle: 1.05, restitution: 0.92, adjustable: true }    // Left return bumper
       ],
       // Silo-Chute Inclinometer Arrays
       arrays: [
@@ -47,5 +47,12 @@ window.Granary.Level = {
       // Terminal Discharge Gate
       gate: { x: 830, y: 466 }
     };
+  },
+
+  getBumperEndpoints(b) {
+    const half = b.length / 2;
+    const dx = Math.cos(b.angle) * half;
+    const dy = Math.sin(b.angle) * half;
+    return { x1: b.x - dx, y1: b.y - dy, x2: b.x + dx, y2: b.y + dy };
   }
 };

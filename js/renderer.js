@@ -138,14 +138,34 @@ window.Granary.Renderer = {
       ctx.stroke();
     }
 
-    // 3. Angled Bumper Walls
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = "#fe8019";
+    // 3. Angled Bumper Walls & Rebound Direction Indicators
     for (const bumper of level.bumpers) {
+      const pts = window.Granary.Level.getBumperEndpoints(bumper);
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#fe8019";
       ctx.beginPath();
-      ctx.moveTo(bumper.x1, bumper.y1);
-      ctx.lineTo(bumper.x2, bumper.y2);
+      ctx.moveTo(pts.x1, pts.y1);
+      ctx.lineTo(pts.x2, pts.y2);
       ctx.stroke();
+
+      // Center pivot & directional rebound normal indicator
+      ctx.fillStyle = bumper.adjustable ? "#fbf1c7" : "#a89984";
+      ctx.beginPath();
+      ctx.arc(bumper.x, bumper.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      const nx = -Math.sin(bumper.angle);
+      const ny = Math.cos(bumper.angle);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(254, 128, 25, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bumper.x - nx * 24, bumper.y - ny * 24);
+      ctx.lineTo(bumper.x + nx * 24, bumper.y + ny * 24);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 4. Silo-Chute Inclinometer Arrays & Circular Gauges
