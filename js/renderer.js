@@ -131,6 +131,8 @@ window.Granary.Renderer = {
         ? seg.graded
           ? "#689d6a"
           : "#d79921"
+        : seg.isSafePad
+        ? "#83a598"
         : "#7c6f64";
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);
