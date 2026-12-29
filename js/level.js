@@ -36,14 +36,15 @@ window.Granary.Level = {
           active: false, aligned: false, progress: 0, locked: false
         }
       ],
-      // Clogged Auger Hoppers
+      // Clogged Auger Hoppers (4-phase predictable cycle)
       augers: [
         {
           x: 690, y: 345, radius: 20, auraRadius: 75,
-          status: "CLOGGED", // "INACTIVE" | "WARNING" | "CLOGGED"
-          inactiveDuration: 2.5,
-          activationDuration: 1.8,
-          recoveryDuration: 3.5,
+          status: "NORMAL", // "NORMAL" | "WARNING" | "CLOGGED" | "RECOVERY"
+          normalDuration: 2.5,
+          warningDuration: 1.8,
+          cloggedDuration: 3.5,
+          recoveryDuration: 1.5,
           timer: 0
         }
       ],

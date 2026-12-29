@@ -66,17 +66,20 @@ window.Granary.Hazards = {
     state.switchbacksGraded = gradedCount;
     state.totalSwitchbacks = totalSwitchbacks;
 
-    // 2. Clogged Auger Hoppers (state machine + suction/vibration + lethal contact)
+    // 2. Clogged Auger Hoppers (4-phase predictable cycle + instability + lethal contact)
     for (const auger of level.augers) {
       auger.timer = (auger.timer || 0) + dt;
-      if (auger.status === "INACTIVE" && auger.timer >= auger.inactiveDuration) {
+      if (auger.status === "NORMAL" && auger.timer >= auger.normalDuration) {
         auger.status = "WARNING";
         auger.timer = 0;
-      } else if (auger.status === "WARNING" && auger.timer >= auger.activationDuration) {
+      } else if (auger.status === "WARNING" && auger.timer >= auger.warningDuration) {
         auger.status = "CLOGGED";
         auger.timer = 0;
-      } else if (auger.status === "CLOGGED" && auger.timer >= auger.recoveryDuration) {
-        auger.status = "INACTIVE";
+      } else if (auger.status === "CLOGGED" && auger.timer >= auger.cloggedDuration) {
+        auger.status = "RECOVERY";
+        auger.timer = 0;
+      } else if (auger.status === "RECOVERY" && auger.timer >= auger.recoveryDuration) {
+        auger.status = "NORMAL";
         auger.timer = 0;
       }
 
@@ -88,10 +91,11 @@ window.Granary.Hazards = {
         state.loseReason = "Rig shredded by clogged auger hopper!";
         return;
       }
-      // Vibration aura disturbs plumb-bob
+      // Vibration aura disturbs plumb-bob & grain-load stability
       if (dist < auger.auraRadius) {
         const pull = (1 - dist / auger.auraRadius) * 2.2;
         rig.plumbVel += Math.sin(performance.now() * 0.02) * pull * dt * 10;
+        rig.stability = Math.max(0, rig.stability - pull * 10 * dt);
       }
     }
 

@@ -280,10 +280,21 @@ window.Granary.Renderer = {
     ctx.restore();
     }
 
-    // 5. Clogged Auger Hoppers (INACTIVE / WARNING / CLOGGED states)
+    // 5. Clogged Auger Hoppers (NORMAL / WARNING / CLOGGED / RECOVERY + countdown)
     for (const auger of level.augers) {
       const isClogged = auger.status === "CLOGGED";
       const isWarning = auger.status === "WARNING";
+      const isRecovery = auger.status === "RECOVERY";
+
+      const dur =
+        auger.status === "NORMAL"
+          ? auger.normalDuration
+          : isWarning
+          ? auger.warningDuration
+          : isClogged
+          ? auger.cloggedDuration
+          : auger.recoveryDuration;
+      const remaining = Math.max(0, dur - (auger.timer || 0));
 
       if (isClogged || isWarning) {
         ctx.beginPath();
@@ -294,12 +305,12 @@ window.Granary.Renderer = {
 
       ctx.save();
       ctx.translate(auger.x, auger.y);
-      ctx.rotate(time * (isClogged ? 4.5 : isWarning ? 2.0 : 0.4));
+      ctx.rotate(time * (isClogged ? 4.5 : isWarning ? 2.0 : isRecovery ? -1.5 : 0.6));
       ctx.beginPath();
       ctx.arc(0, 0, auger.radius, 0, Math.PI * 2);
-      ctx.fillStyle = isClogged ? "#9d0006" : isWarning ? "#b57614" : "#3c3836";
+      ctx.fillStyle = isClogged ? "#9d0006" : isWarning ? "#b57614" : isRecovery ? "#076678" : "#3c3836";
       ctx.fill();
-      ctx.strokeStyle = isClogged ? "#fb4934" : isWarning ? "#fabd2f" : "#7c6f64";
+      ctx.strokeStyle = isClogged ? "#fb4934" : isWarning ? "#fabd2f" : isRecovery ? "#83a598" : "#7c6f64";
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -325,8 +336,14 @@ window.Granary.Renderer = {
       const lightOn = isClogged || (isWarning && Math.sin(time * 14) > 0);
       ctx.beginPath();
       ctx.arc(auger.x, auger.y - auger.radius - 7, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = isClogged ? "#fb4934" : lightOn ? "#fabd2f" : "#504945";
+      ctx.fillStyle = isClogged ? "#fb4934" : lightOn ? "#fabd2f" : isRecovery ? "#83a598" : "#504945";
       ctx.fill();
+
+      // Countdown indicator
+      ctx.fillStyle = "#fbf1c7";
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${auger.status} ${remaining.toFixed(1)}s`, auger.x, auger.y - auger.radius - 14);
     }
       // Aim vector line when grounded
     if (rig.onGround && state.mouse) {
