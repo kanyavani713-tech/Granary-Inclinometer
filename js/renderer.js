@@ -215,7 +215,21 @@ window.Granary.Renderer = {
         : "IDLE";
       ctx.fillText(label, 0, -gr - 5);
 
+      // Aim vector line when grounded
+    if (rig.onGround && state.mouse) {
+      const ang = Math.atan2(state.mouse.y - rig.y, state.mouse.x - rig.x);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * 55, Math.sin(ang) * 55);
+      ctx.strokeStyle = "rgba(250, 189, 47, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.restore();
+    }
+
+    ctx.restore();
     }
 
     // 5. Clogged Auger Hoppers (animated rotating blades)
@@ -245,7 +259,21 @@ window.Granary.Renderer = {
       ctx.strokeStyle = "#fabd2f";
       ctx.lineWidth = 2;
       ctx.stroke();
+      // Aim vector line when grounded
+    if (rig.onGround && state.mouse) {
+      const ang = Math.atan2(state.mouse.y - rig.y, state.mouse.x - rig.x);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * 55, Math.sin(ang) * 55);
+      ctx.strokeStyle = "rgba(250, 189, 47, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.restore();
+    }
+
+    ctx.restore();
     }
 
     // 6. Terminal Discharge Gate
@@ -295,6 +323,20 @@ window.Granary.Renderer = {
     ctx.arc(-hw + 6, hh + 3, 4, 0, Math.PI * 2);
     ctx.arc(hw - 6, hh + 3, 4, 0, Math.PI * 2);
     ctx.fill();
+    // Aim vector line when grounded
+    if (rig.onGround && state.mouse) {
+      const ang = Math.atan2(state.mouse.y - rig.y, state.mouse.x - rig.x);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * 55, Math.sin(ang) * 55);
+      ctx.strokeStyle = "rgba(250, 189, 47, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.restore();
 
     // Balance Zone Arcs (Safe / Warning / Critical)
@@ -344,6 +386,20 @@ window.Granary.Renderer = {
     ctx.arc(bobX, bobY, 5, 0, Math.PI * 2);
     ctx.fillStyle = bobColor;
     ctx.fill();
+
+    // Aim vector line when grounded
+    if (rig.onGround && state.mouse) {
+      const ang = Math.atan2(state.mouse.y - rig.y, state.mouse.x - rig.x);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * 55, Math.sin(ang) * 55);
+      ctx.strokeStyle = "rgba(250, 189, 47, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.restore();
 

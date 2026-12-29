@@ -30,7 +30,7 @@ window.Granary.Physics = {
     const cfg = window.Granary.CONFIG;
     const keys = state.keys;
 
-    // 1. Drive / Throttle & Brake
+    // 1. Load Balance (A/D) — no direct directional thrust after launch
     let drive = 0;
     if (keys["KeyA"] || keys["ArrowLeft"]) drive -= 1;
     if (keys["KeyD"] || keys["ArrowRight"]) drive += 1;
@@ -38,22 +38,15 @@ window.Granary.Physics = {
     if (rig.onGround) {
       rig.vx += drive * cfg.RIG_ACCEL * dt;
       rig.vx *= Math.pow(cfg.RIG_FRICTION, dt * 60);
-    } else {
-      rig.vx += drive * cfg.RIG_ACCEL * 0.35 * dt;
+      rig.vx = Math.max(-cfg.RIG_MAX_SPEED, Math.min(cfg.RIG_MAX_SPEED, rig.vx));
     }
 
-    if (keys["Space"]) {
-      rig.vx *= Math.pow(cfg.BRAKE_DAMPING, dt * 60);
-    }
-
-    rig.vx = Math.max(-cfg.RIG_MAX_SPEED, Math.min(cfg.RIG_MAX_SPEED, rig.vx));
-
-    // 2. Counter-Lean
+    // 2. Inclinometer Alignment & Counter-Lean (Q/E)
     let lean = 0;
     if (keys["KeyQ"] || keys["ArrowUp"]) lean -= 1;
     if (keys["KeyE"] || keys["ArrowDown"]) lean += 1;
     rig.leanInput = lean;
-    rig.tilt += lean * cfg.LEAN_SPEED * dt;
+    rig.tilt += (lean + (rig.onGround ? 0 : drive * 0.6)) * cfg.LEAN_SPEED * dt;
 
     // Gently relax tilt toward slope angle when on ground and not leaning
     if (rig.onGround && lean === 0) {
@@ -119,12 +112,13 @@ window.Granary.Physics = {
     }
   },
 
-  triggerLaunch(rig) {
+  triggerLaunch(rig, mouse) {
     const cfg = window.Granary.CONFIG;
     if (!rig.onGround) return;
-    // Launch upward and forward along current facing/tilt
-    const angle = -Math.PI / 2 + rig.tilt * 0.8;
-    rig.vx += Math.cos(angle) * cfg.LAUNCH_IMPULSE * 0.55;
+    const dx = mouse ? mouse.x - rig.x : Math.sin(rig.tilt);
+    const dy = mouse ? mouse.y - rig.y : -1;
+    const angle = Math.atan2(dy, dx);
+    rig.vx = Math.cos(angle) * cfg.LAUNCH_IMPULSE * 0.75;
     rig.vy = Math.sin(angle) * cfg.LAUNCH_IMPULSE;
     rig.onGround = false;
   },

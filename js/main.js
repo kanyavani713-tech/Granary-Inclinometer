@@ -28,13 +28,20 @@
       state.keys[e.code] = true;
       if (e.code === "KeyR") {
         resetGame();
-      } else if ((e.code === "ShiftLeft" || e.code === "ShiftRight") && state.status === "ACTIVE") {
-        G.Physics.triggerLaunch(rig);
+      } else if (e.code === "Space" && state.status === "ACTIVE") {
+        e.preventDefault();
+        G.Physics.triggerLaunch(rig, state.mouse);
       }
     });
 
     window.addEventListener("keyup", (e) => {
       state.keys[e.code] = false;
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.mouse.x = ((e.clientX - rect.left) / rect.width) * cfg.CANVAS_WIDTH;
+      state.mouse.y = ((e.clientY - rect.top) / rect.height) * cfg.CANVAS_HEIGHT;
     });
 
     resetGame();

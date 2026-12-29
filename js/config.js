@@ -44,5 +44,6 @@ window.Granary.GAME_STATE = {
   grainLoad: 100,
   arraysLocked: 0,
   totalArrays: 0,
-  keys: {}
+  keys: {},
+  mouse: { x: 480, y: 270, down: false }
 };
